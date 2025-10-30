@@ -1,0 +1,101 @@
+[14:11:38][140182932984320[INFO][asynclogger][DataManager.hpp:50]	DataManager construct start
+[14:11:38][140182932984320[INFO][asynclogger][Config.hpp:37]	ReadConfig start
+[14:11:38][140182932984320[INFO][asynclogger][Config.hpp:30]	ReadConfig complicate
+[14:11:38][140182932984320[INFO][asynclogger][DataManager.hpp:65]	init datamanager
+[14:11:38][140182932984320[INFO][asynclogger][DataManager.hpp:133]	data_message Insert start
+[14:11:38][140182932984320[INFO][asynclogger][DataManager.hpp:142]	data_message Insert end
+[14:11:38][140182932984320[INFO][asynclogger][DataManager.hpp:133]	data_message Insert start
+[14:11:38][140182932984320[INFO][asynclogger][DataManager.hpp:142]	data_message Insert end
+[14:11:38][140182932984320[INFO][asynclogger][DataManager.hpp:56]	DataManager construct end
+[14:11:38][140182850995776[DEBUG][asynclogger][Service.hpp:28]	Service start(Construct)
+[14:11:38][140182850995776[DEBUG][asynclogger][Service.hpp:34]	Service end(Construct)
+[14:11:38][140182850995776[INFO][asynclogger][Test.cpp:17]	service step in RunModule
+[14:11:38][140182850995776[DEBUG][asynclogger][Service.hpp:66]	event_base_dispatch
+[14:11:38][140182850995776[INFO][asynclogger][Service.hpp:90]	get req, uri: /download/网络流程图.pdf
+[14:11:38][140182850995776[INFO][asynclogger][Service.hpp:381]	request resource_path:/download/网络流程图.pdf
+[14:11:38][140182850995776[INFO][asynclogger][Service.hpp:387]	uncompressing:./deep_storage/网络流程图.pdf
+[14:11:39][140182850995776[INFO][asynclogger][Service.hpp:395]	request download_path:./low_storage/网络流程图.pdf
+[14:11:39][140182850995776[INFO][asynclogger][Service.hpp:453]	evhttp_send_reply: HTTP_OK
+[14:11:44][140182850995776[INFO][asynclogger][Service.hpp:90]	get req, uri: /download/网络流程图.pdf
+[14:11:44][140182850995776[INFO][asynclogger][Service.hpp:381]	request resource_path:/download/网络流程图.pdf
+[14:11:44][140182850995776[INFO][asynclogger][Service.hpp:387]	uncompressing:./deep_storage/网络流程图.pdf
+[14:11:44][140182850995776[INFO][asynclogger][Service.hpp:395]	request download_path:./low_storage/网络流程图.pdf
+[14:11:44][140182850995776[INFO][asynclogger][Service.hpp:453]	evhttp_send_reply: HTTP_OK
+[14:11:49][140182850995776[INFO][asynclogger][Service.hpp:90]	get req, uri: /download/网络流程图.pdf
+[14:11:49][140182850995776[INFO][asynclogger][Service.hpp:381]	request resource_path:/download/网络流程图.pdf
+[14:11:49][140182850995776[INFO][asynclogger][Service.hpp:387]	uncompressing:./deep_storage/网络流程图.pdf
+[14:11:50][140182850995776[INFO][asynclogger][Service.hpp:395]	request download_path:./low_storage/网络流程图.pdf
+[14:11:50][140182850995776[INFO][asynclogger][Service.hpp:453]	evhttp_send_reply: HTTP_OK
+[14:11:53][140182850995776[INFO][asynclogger][Service.hpp:90]	get req, uri: /
+[14:11:53][140182850995776[INFO][asynclogger][Service.hpp:333]	ListShow()
+[14:11:53][140182850995776[INFO][asynclogger][Service.hpp:360]	ListShow() finish
+[14:12:03][140182850995776[INFO][asynclogger][Service.hpp:90]	get req, uri: /
+[14:12:03][140182850995776[INFO][asynclogger][Service.hpp:333]	ListShow()
+[14:12:03][140182850995776[INFO][asynclogger][Service.hpp:360]	ListShow() finish
+[14:12:14][140182850995776[INFO][asynclogger][Service.hpp:90]	get req, uri: /upload
+[14:12:14][140182850995776[INFO][asynclogger][Service.hpp:116]	Upload start
+[14:12:14][140182850995776[INFO][asynclogger][Service.hpp:128]	evbuffer_get_length is 355255
+[14:12:14][140182850995776[DEBUG][asynclogger][Service.hpp:174]	storage_path:./low_storage/QQ20251013-182246.png
+[14:12:14][140182850995776[INFO][asynclogger][Service.hpp:189]	low_storage success
+[14:12:14][140182850995776[INFO][asynclogger][DataManager.hpp:18]	NewStorageInfo start
+[14:12:14][140182850995776[INFO][asynclogger][DataManager.hpp:33]	download_url:/download/QQ20251013-182246.png,mtime_:Sun Oct 26 14:12:14 2025
+,atime_:Sun Oct 26 14:12:14 2025
+,fsize_:355255
+[14:12:14][140182850995776[INFO][asynclogger][DataManager.hpp:34]	NewStorageInfo end
+[14:12:14][140182850995776[INFO][asynclogger][DataManager.hpp:133]	data_message Insert start
+[14:12:14][140182850995776[INFO][asynclogger][DataManager.hpp:96]	message storage start
+[14:12:14][140182850995776[INFO][asynclogger][DataManager.hpp:119]	new message for StorageInfo:[
+	{
+		"atime_" : 1761459134,
+		"fsize_" : 355255,
+		"mtime_" : 1761459134,
+		"storage_path_" : "./low_storage/QQ20251013-182246.png",
+		"url_" : "/download/QQ20251013-182246.png"
+	},
+	{
+		"atime_" : 1761458648,
+		"fsize_" : 4602567,
+		"mtime_" : 1761458648,
+		"storage_path_" : "./deep_storage/网络流程图.pdf",
+		"url_" : "/download/网络流程图.pdf"
+	},
+	{
+		"atime_" : 1761458745,
+		"fsize_" : 1422076,
+		"mtime_" : 1761458745,
+		"storage_path_" : "./deep_storage/202313160231 朱烁 第二次实验报告.docx",
+		"url_" : "/download/202313160231 朱烁 第二次实验报告.docx"
+	}
+]
+[14:12:14][140182850995776[INFO][asynclogger][DataManager.hpp:127]	message storage end
+[14:12:14][140182850995776[INFO][asynclogger][DataManager.hpp:142]	data_message Insert end
+[14:12:14][140182850995776[INFO][asynclogger][Service.hpp:212]	upload finish:success
+[14:12:15][140182850995776[INFO][asynclogger][Service.hpp:90]	get req, uri: /
+[14:12:15][140182850995776[INFO][asynclogger][Service.hpp:333]	ListShow()
+[14:12:15][140182850995776[INFO][asynclogger][Service.hpp:360]	ListShow() finish
+[14:12:24][140182850995776[INFO][asynclogger][Service.hpp:90]	get req, uri: /
+[14:12:24][140182850995776[INFO][asynclogger][Service.hpp:333]	ListShow()
+[14:12:24][140182850995776[INFO][asynclogger][Service.hpp:360]	ListShow() finish
+[14:12:27][140182850995776[INFO][asynclogger][Service.hpp:90]	get req, uri: /download/QQ20251013-182246.png
+[14:12:27][140182850995776[INFO][asynclogger][Service.hpp:381]	request resource_path:/download/QQ20251013-182246.png
+[14:12:27][140182850995776[INFO][asynclogger][Service.hpp:395]	request download_path:./low_storage/QQ20251013-182246.png
+[14:12:27][140182850995776[INFO][asynclogger][Service.hpp:453]	evhttp_send_reply: HTTP_OK
+[14:14:13][140182850995776[INFO][asynclogger][Service.hpp:90]	get req, uri: /robots.txt
+[14:14:24][140182850995776[INFO][asynclogger][Service.hpp:90]	get req, uri: /
+[14:14:24][140182850995776[INFO][asynclogger][Service.hpp:333]	ListShow()
+[14:14:24][140182850995776[INFO][asynclogger][Service.hpp:360]	ListShow() finish
+[14:15:38][140182850995776[INFO][asynclogger][Service.hpp:90]	get req, uri: /download/网络流程图.pdf
+[14:15:38][140182850995776[INFO][asynclogger][Service.hpp:381]	request resource_path:/download/网络流程图.pdf
+[14:15:38][140182850995776[INFO][asynclogger][Service.hpp:387]	uncompressing:./deep_storage/网络流程图.pdf
+[14:15:39][140182850995776[INFO][asynclogger][Service.hpp:395]	request download_path:./low_storage/网络流程图.pdf
+[14:15:39][140182850995776[INFO][asynclogger][Service.hpp:453]	evhttp_send_reply: HTTP_OK
+[14:30:00][140182850995776[INFO][asynclogger][Service.hpp:90]	get req, uri: /
+[14:30:00][140182850995776[INFO][asynclogger][Service.hpp:333]	ListShow()
+[14:30:00][140182850995776[INFO][asynclogger][Service.hpp:360]	ListShow() finish
+[14:30:00][140182850995776[INFO][asynclogger][Service.hpp:90]	get req, uri: /favicon.ico
+[16:33:35][140182850995776[INFO][asynclogger][Service.hpp:90]	get req, uri: /
+[16:33:35][140182850995776[INFO][asynclogger][Service.hpp:333]	ListShow()
+[16:33:35][140182850995776[INFO][asynclogger][Service.hpp:360]	ListShow() finish
+[18:33:36][140182850995776[INFO][asynclogger][Service.hpp:90]	get req, uri: /
+[18:33:36][140182850995776[INFO][asynclogger][Service.hpp:333]	ListShow()
+[18:33:36][140182850995776[INFO][asynclogger][Service.hpp:360]	ListShow() finish
