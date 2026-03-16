@@ -44,6 +44,7 @@ namespace mylog
         }
 
     private:
+        // 线程主函数
         void ThreadEntry()
         {
             while (!stop_)
@@ -65,13 +66,13 @@ namespace mylog
         }
 
     private:
-        AsyncType async_type_;
+        AsyncType async_type_; // 控制异步模式：安全模式下，生产者队列满了就阻塞；非安全模式下，生产者队列满了就丢弃数据
         std::atomic<bool> stop_; // 用于控制异步工作器的启动
         std::mutex mtx_;
-        mylog::Buffer buffer_productor_;
-        mylog::Buffer buffer_consumer_;
-        std::condition_variable cond_productor_;
-        std::condition_variable cond_consumer_;
+        mylog::Buffer buffer_productor_; // 生产者缓冲区，前台线程往这里写日志 （设计双缓冲区）
+        mylog::Buffer buffer_consumer_;  // 消费者缓冲区，后台线程从这里取日志
+        std::condition_variable cond_productor_; // 生产者条件变量
+        std::condition_variable cond_consumer_; // 消费者条件变量
         functor callback_; // 回调函数，用来告知工作器如何落地
         std::thread thread_;
     };

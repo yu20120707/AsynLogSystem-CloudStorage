@@ -2,19 +2,21 @@
 #include "Config.hpp"
 #include <unordered_map>
 #include <pthread.h>
+
 namespace storage
 {
-    // 用作初始化存储文件的属性信息
-    typedef struct StorageInfo{                   
-        time_t mtime_;
-        time_t atime_;
-        size_t fsize_;
-        std::string storage_path_; // 文件存储路径
-        std::string url_;          // 请求URL中的资源路径
+    // 描述一个已存储文件的完整元数据。
+    typedef struct StorageInfo
+    {
+        time_t mtime_; // 最后修改时间
+        time_t atime_; // 最后访问时间
+        size_t fsize_; // 文件大小
+        std::string storage_path_; // 文件真实存储路径
+        std::string url_;          // 对外暴露的下载 URL
 
+        // 根据真实存储路径构造一条完整的文件元数据记录。
         bool NewStorageInfo(const std::string &storage_path)
         {
-            // 初始化备份文件的信息
             mylog::GetLogger("asynclogger")->Info("NewStorageInfo start");
             FileUtil f(storage_path);
             if (!f.Exists())
@@ -26,15 +28,18 @@ namespace storage
             atime_ = f.LastModifyTime();
             fsize_ = f.FileSize();
             storage_path_ = storage_path;
-            // URL实际就是用户下载文件请求的路径
-            // 下载路径前缀+文件名
+
+            // 下载地址由下载前缀和文件名拼接而成。
             storage::Config *config = storage::Config::GetInstance();
             url_ = config->GetDownloadPrefix() + f.FileName();
-            mylog::GetLogger("asynclogger")->Info("download_url:%s,mtime_:%s,atime_:%s,fsize_:%d", url_.c_str(),ctime(&mtime_),ctime(&atime_),fsize_);
+
+            mylog::GetLogger("asynclogger")->Info(
+                "download_url:%s,mtime_:%s,atime_:%s,fsize_:%d",
+                url_.c_str(), ctime(&mtime_), ctime(&atime_), fsize_);
             mylog::GetLogger("asynclogger")->Info("NewStorageInfo end");
             return true;
         }
-    } StorageInfo; // namespace StorageInfo
+    } StorageInfo;
 
     class DataManager
     {
@@ -45,6 +50,7 @@ namespace storage
         bool need_persist_;
 
     public:
+        // 初始化元数据管理器，加载配置中的持久化文件并恢复内存索引。
         DataManager()
         {
             mylog::GetLogger("asynclogger")->Info("DataManager construct start");
@@ -55,16 +61,21 @@ namespace storage
             need_persist_ = true;
             mylog::GetLogger("asynclogger")->Info("DataManager construct end");
         }
+
+        // 析构时释放读写锁资源。
         ~DataManager()
         {
             pthread_rwlock_destroy(&rwlock_);
         }
 
-        bool InitLoad() // 初始化程序运行时从文件读取数据
+        // 程序启动时从持久化文件中恢复所有文件元数据。
+
+        bool InitLoad()
         {
             mylog::GetLogger("asynclogger")->Info("init datamanager");
             storage::FileUtil f(storage_file_);
-            if (!f.Exists()){
+            if (!f.Exists())
+            {
                 mylog::GetLogger("asynclogger")->Info("there is no storage file info need to load");
                 return true;
             }
@@ -73,10 +84,10 @@ namespace storage
             if (!f.GetContent(&body))
                 return false;
 
-            // 反序列化
+            // 将 JSON 反序列化后重新灌回内存表。
+
             Json::Value root;
             storage::JsonUtil::UnSerialize(body, &root);
-            // 3，将反序列化得到的Json::Value中的数据添加到table中
             for (int i = 0; i < root.size(); i++)
             {
                 StorageInfo info;
@@ -90,9 +101,10 @@ namespace storage
             return true;
         }
 
+        // 将当前内存中的元数据表序列化为 JSON 并写回磁盘。
+
         bool Storage()
-        { // 每次有信息改变则需要持久化存储一次
-// 把table_中的数据转成json格式存入文件
+        {
             mylog::GetLogger("asynclogger")->Info("message storage start");
             std::vector<StorageInfo> arr;
             if (!GetAll(&arr))
@@ -101,7 +113,7 @@ namespace storage
                 return false;
             }
 
-            Json::Value root; // root中存着json::value对象
+            Json::Value root;
             for (auto e : arr)
             {
                 Json::Value item;
@@ -110,28 +122,29 @@ namespace storage
                 item["fsize_"] = (Json::Int64)e.fsize_;
                 item["url_"] = e.url_.c_str();
                 item["storage_path_"] = e.storage_path_.c_str();
-                root.append(item); // 作为数组
+                root.append(item);
             }
 
-            // 序列化
+            // 将序列化后的字符串整体写入持久化文件。
+
             std::string body;
             JsonUtil::Serialize(root, &body);
-            mylog::GetLogger("asynclogger")->Info("new message for StorageInfo:%s", body.c_str());    //打印序列化后的文件信息
+            mylog::GetLogger("asynclogger")->Info("new message for StorageInfo:%s", body.c_str());
 
-            // 写入文件
             FileUtil f(storage_file_);
-            
-            if (f.SetContent(body.c_str(),body.size()) == false)
+            if (f.SetContent(body.c_str(), body.size()) == false)
                 mylog::GetLogger("asynclogger")->Error("SetContent for StorageInfo Error");
 
             mylog::GetLogger("asynclogger")->Info("message storage end");
             return true;
         }
 
+        // 插入一条新的文件元数据，并在需要时同步持久化。
+
         bool Insert(const StorageInfo &info)
         {
             mylog::GetLogger("asynclogger")->Info("data_message Insert start");
-            pthread_rwlock_wrlock(&rwlock_); // 加写锁
+            pthread_rwlock_wrlock(&rwlock_);
             table_[info.url_] = info;
             pthread_rwlock_unlock(&rwlock_);
             if (need_persist_ == true && Storage() == false)
@@ -142,6 +155,8 @@ namespace storage
             mylog::GetLogger("asynclogger")->Info("data_message Insert end");
             return true;
         }
+
+        // 更新已有的文件元数据，并立即写回持久化文件。
 
         bool Update(const StorageInfo &info)
         {
@@ -157,23 +172,26 @@ namespace storage
             mylog::GetLogger("asynclogger")->Info("data_message Update end");
             return true;
         }
+
+        // 根据下载 URL 查询对应的文件元数据。
+
         bool GetOneByURL(const std::string &key, StorageInfo *info)
         {
             pthread_rwlock_rdlock(&rwlock_);
-            // URL是key，所以直接find()找
             if (table_.find(key) == table_.end())
             {
                 pthread_rwlock_unlock(&rwlock_);
                 return false;
             }
-            *info = table_[key]; // 获取url对应的文件存储信息
+            *info = table_[key];
             pthread_rwlock_unlock(&rwlock_);
             return true;
         }
+
+        // 根据真实存储路径反查对应的文件元数据。
         bool GetOneByStoragePath(const std::string &storage_path, StorageInfo *info)
         {
             pthread_rwlock_rdlock(&rwlock_);
-            // 遍历 通过realpath字段找到对应存储信息
             for (auto e : table_)
             {
                 if (e.second.storage_path_ == storage_path)
@@ -186,13 +204,6 @@ namespace storage
             pthread_rwlock_unlock(&rwlock_);
             return false;
         }
-        bool GetAll(std::vector<StorageInfo> *arry)
-        {
-            pthread_rwlock_rdlock(&rwlock_);
-            for (auto e : table_)
-                arry->emplace_back(e.second);
-            pthread_rwlock_unlock(&rwlock_);
-            return true;
-        }
-    }; // namespace DataManager
+
+    }; // class DataManager
 }

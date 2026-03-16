@@ -36,27 +36,27 @@ namespace storage
         }
         bool RunModule()
         {
-            // 初始化环境
+            // 1. 初始化环境
             event_base *base = event_base_new();
             if (base == NULL)
             {
                 mylog::GetLogger("asynclogger")->Fatal("event_base_new err!");
                 return false;
             }
-            // 设置监听的端口和地址
+            // 2. 设置监听的端口和地址
             sockaddr_in sin;
             memset(&sin, 0, sizeof(sin));
             sin.sin_family = AF_INET;
             sin.sin_port = htons(server_port_);
-            // http 服务器,创建evhttp上下文
+            // 3. http 服务器,创建evhttp上下文
             evhttp *httpd = evhttp_new(base);
-            // 绑定端口和ip
+            // 4. 绑定端口和ip
             if (evhttp_bind_socket(httpd, "0.0.0.0", server_port_) != 0)
             {
                 mylog::GetLogger("asynclogger")->Fatal("evhttp_bind_socket failed!");
                 return false;
             }
-            // 设定回调函数
+            // 5. 设定回调函数
             // 指定generic callback，也可以为特定的URI指定callback
             evhttp_set_gencb(httpd, GenHandler, NULL);
 
@@ -65,14 +65,17 @@ namespace storage
 #ifdef DEBUG_LOG
                 mylog::GetLogger("asynclogger")->Debug("event_base_dispatch");
 #endif
+                // 开始事件循环
                 if (-1 == event_base_dispatch(base))
                 {
                     mylog::GetLogger("asynclogger")->Debug("event_base_dispatch err");
                 }
             }
             if (base)
+                // 释放事件基础 
                 event_base_free(base);
             if (httpd)
+                // 释放httpd
                 evhttp_free(httpd);
             return true;
         }
@@ -85,7 +88,9 @@ namespace storage
     private:
         static void GenHandler(struct evhttp_request *req, void *arg)
         {
+            // 从请求中获取url然后获取path
             std::string path = evhttp_uri_get_path(evhttp_request_get_evhttp_uri(req));
+            // 因为浏览器不能接受中文，所以会对url进行编码，所以这里需要解码一下才能得到正确的路径
             path = UrlDecode(path);
             mylog::GetLogger("asynclogger")->Info("get req, uri: %s", path.c_str());
 
@@ -133,14 +138,16 @@ namespace storage
                 return;
             }
             std::string content(len, 0);
+            // 将请求体内容拷贝到content中
             if (-1 == evbuffer_copyout(buf, (void *)content.c_str(), len))
             {
                 mylog::GetLogger("asynclogger")->Error("evbuffer_copyout error");
+                // 复制出错，告知客户端服务器出错
                 evhttp_send_reply(req, HTTP_INTERNAL, NULL, NULL);
                 return;
             }
 
-            // 获取文件名
+            // 获取文件名：从请求头中获取Filename字段
             std::string filename = evhttp_find_header(req->input_headers, "FileName");
             // 解码文件名
             filename = base64_decode(filename);
@@ -159,6 +166,7 @@ namespace storage
             }
             else
             {
+                // 告知客户端非法的存储类型
                 mylog::GetLogger("asynclogger")->Info("evhttp_send_reply: HTTP_BADREQUEST");
                 evhttp_send_reply(req, HTTP_BADREQUEST, "Illegal storage type", NULL);
                 return;
@@ -178,21 +186,26 @@ namespace storage
             FileUtil fu(storage_path);
             if (storage_path.find("low_storage") != std::string::npos)
             {
+                // 浅度存储分支：直接存磁盘里面
                 if (fu.SetContent(content.c_str(), len) == false)
                 {
+                    // 写入错误
                     mylog::GetLogger("asynclogger")->Error("low_storage fail, evhttp_send_reply: HTTP_INTERNAL");
                     evhttp_send_reply(req, HTTP_INTERNAL, "server error", NULL);
                     return;
                 }
                 else
                 {
+                    // 写入成功
                     mylog::GetLogger("asynclogger")->Info("low_storage success");
                 }
             }
             else
             {
+                // 深度存储分支
                 if (fu.Compress(content, Config::GetInstance()->GetBundleFormat()) == false)
                 {
+                    // 写入错误
                     mylog::GetLogger("asynclogger")->Error("deep_storage fail, evhttp_send_reply: HTTP_INTERNAL");
                     evhttp_send_reply(req, HTTP_INTERNAL, "server error", NULL);
                     return;
@@ -387,34 +400,41 @@ namespace storage
             StorageInfo info;
             std::string resource_path = evhttp_uri_get_path(evhttp_request_get_evhttp_uri(req));
             resource_path = UrlDecode(resource_path);
+            // 将path放到info中
             data_->GetOneByURL(resource_path, &info);
             mylog::GetLogger("asynclogger")->Info("request resource_path:%s", resource_path.c_str());
-
+            // 默认下载路径为请求中的path
             std::string download_path = info.storage_path_;
             // 2.如果压缩过了就解压到新文件给用户下载
             if (info.storage_path_.find(Config::GetInstance()->GetLowStorageDir()) == std::string::npos)
             {
+                // 从浅度存储路径中找请求中的文件，没找到进来当前分支，说明是深度存储
+                // 深度存储的文件需要解压缩到浅度存储路径中才能被用户下载
                 mylog::GetLogger("asynclogger")->Info("uncompressing:%s", info.storage_path_.c_str());
                 FileUtil fu(info.storage_path_);
+                // 重新拼接下载路径：默认浅度存储路径 + 请求中的文件名
                 download_path = Config::GetInstance()->GetLowStorageDir() +
                                 std::string(download_path.begin() + download_path.find_last_of('/') + 1, download_path.end());
                 FileUtil dirCreate(Config::GetInstance()->GetLowStorageDir());
+                // 创建目录
                 dirCreate.CreateDirectory();
                 fu.UnCompress(download_path); // 将文件解压到low_storage下去或者再创一个文件夹做中转
             }
             mylog::GetLogger("asynclogger")->Info("request download_path:%s", download_path.c_str());
             FileUtil fu(download_path);
+
+            // 如果这个文件属于深度存储文件，但恢复到下载路径后仍然不存在，那说明服务端解压或恢复失败了
             if (fu.Exists() == false && info.storage_path_.find("deep_storage") != std::string::npos)
             {
                 // 如果是压缩文件，且解压失败，是服务端的错误
-                mylog::GetLogger("asynclogger")->Info("evhttp_send_reply: 500 - UnCompress failed");
+                mylog::GetLogger("asynclogger")->Error("evhttp_send_reply: 500 - UnCompress failed");
                 evhttp_send_reply(req, HTTP_INTERNAL, NULL, NULL);
             }
             else if (fu.Exists() == false && info.storage_path_.find("low_storage") == std::string::npos)
             {
-                // 如果是普通文件，且文件不存在，是客户端的错误
-                mylog::GetLogger("asynclogger")->Info("evhttp_send_reply: 400 - bad request,file not exists");
-                evhttp_send_reply(req, HTTP_BADREQUEST, "file not exists", NULL);
+                // 元数据存在但普通存储文件丢失，属于服务端状态异常
+                mylog::GetLogger("asynclogger")->Error("evhttp_send_reply: 500 - low_storage file missing");
+                evhttp_send_reply(req, HTTP_INTERNAL, "file not exists", NULL);
             }
 
             // 3.确认文件是否需要断点续传
@@ -448,25 +468,34 @@ namespace storage
                 evhttp_send_reply(req, HTTP_INTERNAL, strerror(errno), NULL);
                 return;
             }
+
             // 和前面用的evbuffer_add类似，但是效率更高，具体原因可以看函数声明
+            // 这里和普通的open相比，evbuffer_add_file会在内核中直接把文件数据映射到内存中，避免了用户态和内核态之间的数据复制，所以效率更高
+            /*       普通：磁盘 → 内核缓冲区 → 用户态内存 → 内核网络缓冲区 → 网卡
+                sendfile：磁盘 → 内核缓冲区 → 内核网络缓冲区 → 网卡 */
             if (-1 == evbuffer_add_file(outbuf, fd, 0, fu.FileSize()))
             {
                 mylog::GetLogger("asynclogger")->Error("evbuffer_add_file: %d -- %s -- %s", fd, download_path.c_str(), strerror(errno));
             }
+
             // 5. 设置响应头部字段： ETag， Accept-Ranges: bytes
             evhttp_add_header(req->output_headers, "Accept-Ranges", "bytes");
             evhttp_add_header(req->output_headers, "ETag", GetETag(info).c_str());
             evhttp_add_header(req->output_headers, "Content-Type", "application/octet-stream");
             if (retrans == false)
             {
+                // 普通请求
                 evhttp_send_reply(req, HTTP_OK, "Success", NULL);
                 mylog::GetLogger("asynclogger")->Info("evhttp_send_reply: HTTP_OK");
             }
             else
             {
+                // 断点续传请求
                 evhttp_send_reply(req, 206, "breakpoint continuous transmission", NULL); // 区间请求响应的是206
                 mylog::GetLogger("asynclogger")->Info("evhttp_send_reply: 206");
             }
+
+            // 删除临时文件
             if (download_path != info.storage_path_)
             {
                 remove(download_path.c_str()); // 删除文件

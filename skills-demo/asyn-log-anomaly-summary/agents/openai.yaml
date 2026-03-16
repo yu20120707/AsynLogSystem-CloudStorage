@@ -1,0 +1,4 @@
+interface:
+  display_name: "Async Log Anomaly Summary"
+  short_description: "Help add AI log anomaly summary workflows"
+  default_prompt: "Use this skill when extending the async log system with anomaly clustering, summary generation, recent anomaly APIs, or interview-ready AI observability demos."

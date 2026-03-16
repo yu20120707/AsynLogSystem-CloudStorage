@@ -57,6 +57,8 @@ namespace storage
             
             return true;
         }
+
+        
         int GetServerPort()
         {
             return server_port_;
