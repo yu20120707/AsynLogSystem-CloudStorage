@@ -1,6 +1,31 @@
 {
-  "generated_at": "2026-03-17 22:54:15",
+  "generated_at": "2026-03-17 23:57:25",
   "window_minutes": 60,
-  "total_clusters": 0,
-  "items": []
+  "total_clusters": 1,
+  "items": [
+    {
+      "summary_id": "err-1",
+      "time_window_start": "21:17:27",
+      "time_window_end": "21:28:22",
+      "level": "ERROR",
+      "signature": "ERROR|DataManager.hpp|setcontent for storageinfo error",
+      "occurrences": 2,
+      "top_source": "DataManager.hpp:125",
+      "sample_logs": [
+        "[21:17:27][140198063945280[ERROR][asynclogger][DataManager.hpp:125]\tSetContent for StorageInfo Error",
+        "[21:28:22][140198063945280[ERROR][asynclogger][DataManager.hpp:125]\tSetContent for StorageInfo Error"
+      ],
+      "ai_title": "StorageInfo设置错误异常簇诊断",
+      "ai_summary": "多次在DataManager.hpp文件的125行出现SetContent for StorageInfo Error错误。",
+      "likely_root_cause": "可能是StorageInfo对象的设置逻辑存在问题，或者输入数据格式不正确。",
+      "impact": "影响数据管理模块的正常运行，可能导致数据丢失或不一致。",
+      "next_checks": [
+        "检查StorageInfo对象的初始化逻辑",
+        "验证输入数据的格式和有效性",
+        "增加日志详细信息，以更好地理解错误发生的具体条件"
+      ],
+      "status": "open",
+      "raw_response": ""
+    }
+  ]
 }

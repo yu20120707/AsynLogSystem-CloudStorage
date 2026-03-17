@@ -232,106 +232,148 @@ namespace storage
         }
 
         // 前端代码处理函数
-        static std::string generateModernFileList(const std::vector<StorageInfo> &files)
-        {
-            std::stringstream ss;
+        // 替换 Service.hpp 里的 generateModernFileList 函数
+        // 只改这一个函数，其他代码不动
 
-            ss << "<div class='toolbar' style='margin-top: 0;'>"
-               << "<div class='toolbar-left'>"
-               << "<button class='btn' "
-                  "onclick='location.reload()'>刷新</button>"
-               << "</div>"
-               << "<div class='toolbar-right'>"
-               << "<span style='color: #999; font-size: 13px;'>共 "
-               << files.size() << " 个文件</span>"
-               << "</div>"
+        static std::string
+        generateModernFileList(const std::vector<StorageInfo> &files) {
+          std::stringstream ss;
+
+          // 工具栏（刷新按钮 + 文件数量）
+          ss << "<div class='toolbar'>"
+             << "<div class='toolbar-left'>"
+             << "<button class='btn' onclick='location.reload()'>刷新</button>"
+             << "</div>"
+             << "<div class='toolbar-right'>"
+             << "<span style='color:#aeaeb2;font-size:12px;'>共 "
+             << files.size() << " 个文件</span>"
+             << "</div>"
+             << "</div>";
+
+          if (files.empty()) {
+            ss << "<div class='empty-state'>"
+               << "<div class='empty-icon'>☁️</div>"
+               << "<div class='empty-text'>暂无文件</div>"
+               << "<div "
+                  "class='empty-sub'>上传你的第一个文件，它将出现在这里</div>"
                << "</div>";
-
-            if (files.empty()) {
-              ss << "<div class='file-list'>"
-                 << "<div class='empty-state'>"
-                 << "<div class='empty-icon'>📁</div>"
-                 << "<div class='empty-text'>暂无文件，请上传文件开始使用</div>"
-                 << "</div>"
-                 << "</div>";
-              return ss.str();
-            }
-
-            ss << "<div class='file-list'>"
-               << "<div class='file-header'>"
-               << "<div class='file-header-name'>文件名</div>"
-               << "<div class='file-header-type'>存储类型</div>"
-               << "<div class='file-header-size'>大小</div>"
-               << "<div class='file-header-date'>修改时间</div>"
-               << "<div class='file-header-action'>操作</div>"
-               << "</div>";
-
-            for (const auto &file : files)
-            {
-                std::string filename = FileUtil(file.storage_path_).FileName();
-
-                // 从路径中解析存储类型
-                std::string storage_type = "low";
-                if (file.storage_path_.find("deep") != std::string::npos)
-                {
-                    storage_type = "deep";
-                }
-
-                // 根据文件扩展名选择图标和颜色
-                std::string icon_bg = "#e6f7ff";
-                std::string icon_char = "DOC";
-
-                std::string ext =
-                    filename.substr(filename.find_last_of(".") + 1);
-                std::transform(ext.begin(), ext.end(), ext.begin(), ::tolower);
-
-                if (ext == "jpg" || ext == "jpeg" || ext == "png" ||
-                    ext == "gif" || ext == "bmp") {
-                  icon_bg = "#fff0f6";
-                  icon_char = "IMG";
-                } else if (ext == "pdf") {
-                  icon_bg = "#fef0f0";
-                  icon_char = "PDF";
-                } else if (ext == "doc" || ext == "docx") {
-                  icon_bg = "#e6f4ff";
-                  icon_char = "DOC";
-                } else if (ext == "xls" || ext == "xlsx") {
-                  icon_bg = "#f6ffed";
-                  icon_char = "XLS";
-                } else if (ext == "zip" || ext == "rar" || ext == "7z") {
-                  icon_bg = "#fff7e6";
-                  icon_char = "ZIP";
-                }
-
-                ss << "<div class='file-row' onclick=\"window.location='"
-                   << file.url_ << "'\">"
-                   << "<div class='file-name'>"
-                   << "<div class='file-icon'>"
-                   << "<div class='icon-file' style='background: " << icon_bg
-                   << ";'>" << icon_char << "</div>"
-                   << "</div>"
-                   << "<div class='file-name-text'>" << filename << "</div>"
-                   << "</div>"
-                   << "<div class='file-type'>"
-                   << "<span class='file-type-badge"
-                   << (storage_type == "deep" ? " deep" : "") << "'>"
-                   << (storage_type == "deep" ? "深度存储" : "普通存储")
-                   << "</span>"
-                   << "</div>"
-                   << "<div class='file-size'>" << formatSize(file.fsize_)
-                   << "</div>"
-                   << "<div class='file-date'>" << TimetoStr(file.mtime_)
-                   << "</div>"
-                   << "<div class='file-action'>"
-                   << "<button class='btn' onclick='event.stopPropagation(); "
-                      "window.location=\""
-                   << file.url_ << "\"'>下载</button>"
-                   << "</div>"
-                   << "</div>";
-            }
-
-            ss << "</div>";
             return ss.str();
+          }
+
+          // 表头（仅 PC 端显示）
+          ss << "<div class='file-header'>"
+             << "<div class='file-header-name'>文件名</div>"
+             << "<div class='file-header-type'>存储类型</div>"
+             << "<div class='file-header-size'>大小</div>"
+             << "<div class='file-header-date'>修改时间</div>"
+             << "<div class='file-header-action'>操作</div>"
+             << "</div>";
+
+          for (const auto &file : files) {
+            std::string filename = FileUtil(file.storage_path_).FileName();
+
+            // 存储类型
+            std::string storage_type = "low";
+            if (file.storage_path_.find("deep") != std::string::npos)
+              storage_type = "deep";
+
+            // 文件图标颜色和文字
+            std::string icon_bg = "#e8eaf0";
+            std::string icon_color = "#555";
+            std::string icon_char = "DOC";
+
+            std::string ext = filename.substr(filename.find_last_of('.') + 1);
+            std::transform(ext.begin(), ext.end(), ext.begin(), ::tolower);
+
+            if (ext == "jpg" || ext == "jpeg" || ext == "png" || ext == "gif" ||
+                ext == "bmp" || ext == "webp") {
+              icon_bg = "#ffeef5";
+              icon_color = "#c0406a";
+              icon_char = "IMG";
+            } else if (ext == "pdf") {
+              icon_bg = "#ffeeee";
+              icon_color = "#c04040";
+              icon_char = "PDF";
+            } else if (ext == "doc" || ext == "docx") {
+              icon_bg = "#e8f1ff";
+              icon_color = "#2a5cbf";
+              icon_char = "DOC";
+            } else if (ext == "xls" || ext == "xlsx") {
+              icon_bg = "#eefff0";
+              icon_color = "#2a8a40";
+              icon_char = "XLS";
+            } else if (ext == "zip" || ext == "rar" || ext == "7z") {
+              icon_bg = "#fff8e8";
+              icon_color = "#b06820";
+              icon_char = "ZIP";
+            } else if (ext == "mp4" || ext == "mov" || ext == "avi") {
+              icon_bg = "#f0e8ff";
+              icon_color = "#6a30c0";
+              icon_char = "VID";
+            } else if (ext == "mp3" || ext == "wav" || ext == "flac") {
+              icon_bg = "#e8f8ff";
+              icon_color = "#2090c0";
+              icon_char = "AUD";
+            }
+
+            // 存储类型徽章样式
+            std::string badge_class = (storage_type == "deep")
+                                          ? "file-type-badge deep"
+                                          : "file-type-badge";
+            std::string badge_text =
+                (storage_type == "deep") ? "深度存储" : "普通存储";
+
+            // 格式化时间（去掉末尾换行）
+            std::string time_str = TimetoStr(file.mtime_);
+            if (!time_str.empty() && time_str.back() == '\n')
+              time_str.pop_back();
+
+            ss << "<div class='file-row' onclick=\"window.location='"
+               << file.url_
+               << "'\">"
+
+               // ── 列1：图标 + 文件名
+               << "<div class='file-name'>"
+               << "<div class='file-icon' style='background:" << icon_bg
+               << ";color:" << icon_color << ";'>" << icon_char << "</div>"
+               << "<div class='file-name-text'>" << filename << "</div>"
+               << "</div>"
+
+               // ── 列2：存储类型
+               << "<div class='file-type'>"
+               << "<span class='" << badge_class << "'>" << badge_text
+               << "</span>"
+               << "</div>"
+
+               // ── 列3：大小
+               << "<div class='file-size'>" << formatSize(file.fsize_)
+               << "</div>"
+
+               // ── 列4：修改时间
+               << "<div class='file-date'>" << time_str
+               << "</div>"
+
+               // ── 列5：下载按钮
+               << "<div class='file-action'>"
+               << "<button class='btn-dl' onclick='event.stopPropagation();"
+                  "window.location=\""
+               << file.url_ << "\"'>"
+               << "下载</button>"
+               << "</div>"
+
+               // ── 手机端专用 meta 行（PC 端隐藏）
+               << "<div class='file-meta'>"
+               << "<span class='" << badge_class << "'>" << badge_text
+               << "</span>"
+               << "<span class='file-meta-size'>" << formatSize(file.fsize_)
+               << "</span>"
+               << "<span class='file-meta-date'>" << time_str << "</span>"
+               << "</div>"
+
+               << "</div>"; // end .file-row
+          }
+
+          return ss.str();
         }
 
         // 文件大小格式化函数
