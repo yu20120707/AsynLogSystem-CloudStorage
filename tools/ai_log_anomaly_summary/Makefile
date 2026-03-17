@@ -7,6 +7,10 @@ ENABLE_STAGE4_LLM ?= 0
 
 ifeq ($(ENABLE_STAGE4_LLM),1)
 	CXXFLAGS += -DAI_LOG_ENABLE_LLM=1
+	# 云服务器上 jsoncpp 头文件安装在 /usr/include/jsoncpp/json/，
+	# SiliconFlowClient.hpp 用的是 #include "jsoncpp/json/json.h"，
+	# 因此需要把 /usr/include 加入搜索路径才能正确解析。
+	CXXFLAGS += -I/usr/include
 	LDLIBS += -ljsoncpp -lcurl
 endif
 

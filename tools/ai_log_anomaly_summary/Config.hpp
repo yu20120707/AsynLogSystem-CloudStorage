@@ -1,6 +1,7 @@
 #pragma once
 
 #include <cstdlib>
+#include <fstream>
 #include <sstream>
 #include <string>
 
@@ -26,23 +27,31 @@ struct RuntimeConfig {
 class ConfigParser {
 public:
     // 解析命令行参数，并在进入主流程前把环境变量默认值合并进配置。
-    // 这里不做复杂校验，只保证 happy path 下的参数能稳定落到 RuntimeConfig。
+    // 优先级：ai_summary.conf < 环境变量 < 命令行参数。
     static bool ParseArgs(int argc, char **argv, RuntimeConfig *config, std::string *error) {
         if (config == nullptr || error == nullptr) {
             return false;
         }
 
-        // 环境变量优先作为默认配置来源，命令行参数再覆盖。
-        config->api_key = ReadEnv("SILICONFLOW_API_KEY");
+        // 第一优先级：从 ai_summary.conf 读取基础配置。
+        // 文件不存在时静默跳过，不影响其他来源正常工作。
+        LoadConfFile("ai_summary.conf", config);
+
+        // 第二优先级：环境变量覆盖配置文件中的值。
+        const std::string env_api_key = ReadEnv("SILICONFLOW_API_KEY");
+        if (!env_api_key.empty()) {
+            config->api_key = env_api_key;
+        }
         const std::string env_base_url = ReadEnv("SILICONFLOW_BASE_URL");
-        const std::string env_model = ReadEnv("SILICONFLOW_MODEL");
         if (!env_base_url.empty()) {
             config->base_url = env_base_url;
         }
+        const std::string env_model = ReadEnv("SILICONFLOW_MODEL");
         if (!env_model.empty()) {
             config->model = env_model;
         }
 
+        // 第三优先级：命令行参数优先级最高，直接覆盖。
         for (int i = 1; i < argc; ++i) {
             const std::string arg = argv[i];
             if (arg == "--help" || arg == "-h") {
@@ -131,11 +140,73 @@ public:
             << "Environment:\n"
             << "  SILICONFLOW_API_KEY\n"
             << "  SILICONFLOW_BASE_URL\n"
-            << "  SILICONFLOW_MODEL\n";
+            << "  SILICONFLOW_MODEL\n"
+            << "\n"
+            << "Config file:\n"
+            << "  ai_summary.conf         JSON 配置文件，与可执行文件同目录，优先级低于环境变量\n";
         return oss.str();
     }
 
 private:
+    // 从 ai_summary.conf 读取配置，使用简单的逐行文本解析，
+    // 不引入 jsoncpp 依赖，保证非 ENABLE_STAGE4_LLM 构建也能正常读取配置文件。
+    // 支持格式："key" : "value" 或 "key" : number，忽略注释行和空行。
+    static void LoadConfFile(const std::string &path, RuntimeConfig *config) {
+        std::ifstream fin(path);
+        if (!fin.is_open()) {
+            return;
+        }
+        std::string line;
+        while (std::getline(fin, line)) {
+            // 去掉首尾空白
+            const std::size_t start = line.find_first_not_of(" \t\r\n");
+            if (start == std::string::npos || line[start] == '#' || line[start] == '/') {
+                continue;
+            }
+            // 找到第一个 " 包裹的 key
+            const std::size_t k1 = line.find('"');
+            if (k1 == std::string::npos) continue;
+            const std::size_t k2 = line.find('"', k1 + 1);
+            if (k2 == std::string::npos) continue;
+            const std::string key = line.substr(k1 + 1, k2 - k1 - 1);
+
+            // 找冒号后面的值
+            const std::size_t colon = line.find(':', k2 + 1);
+            if (colon == std::string::npos) continue;
+            const std::string val_part = line.substr(colon + 1);
+
+            // 去掉末尾逗号
+            std::string val_trim = val_part;
+            const std::size_t last = val_trim.find_last_not_of(" \t\r\n,");
+            if (last != std::string::npos) val_trim = val_trim.substr(0, last + 1);
+            const std::size_t vstart = val_trim.find_first_not_of(" \t");
+            if (vstart != std::string::npos) val_trim = val_trim.substr(vstart);
+
+            // 字符串值（带引号）
+            if (!val_trim.empty() && val_trim.front() == '"') {
+                const std::size_t v1 = val_trim.find('"');
+                const std::size_t v2 = val_trim.find('"', v1 + 1);
+                if (v2 == std::string::npos) continue;
+                const std::string val = val_trim.substr(v1 + 1, v2 - v1 - 1);
+                if (key == "api_key")   config->api_key   = val;
+                if (key == "base_url")  config->base_url  = val;
+                if (key == "model")     config->model     = val;
+                if (key == "log_dir")   config->log_dir   = val;
+                if (key == "output_path") config->output_path = val;
+            } else {
+                // 数值
+                char *end = nullptr;
+                const long lv = std::strtol(val_trim.c_str(), &end, 10);
+                if (end != val_trim.c_str()) {
+                    if (key == "timeout_seconds")  config->request_timeout_seconds = static_cast<int>(lv);
+                    if (key == "window_minutes")   config->window_minutes          = static_cast<int>(lv);
+                    if (key == "max_items")        config->max_items               = static_cast<std::size_t>(lv);
+                    if (key == "sample_count")     config->sample_count            = static_cast<std::size_t>(lv);
+                }
+            }
+        }
+    }
+
     // 读取环境变量时返回空字符串而不是抛异常，主流程再决定是否必须依赖该值。
     static std::string ReadEnv(const char *name) {
         const char *value = std::getenv(name);

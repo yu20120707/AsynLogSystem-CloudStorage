@@ -1,0 +1,186 @@
+[22:03:03][139692331950592[INFO][asynclogger][DataManager.hpp:50]	DataManager construct start
+[22:03:03][139692331950592[INFO][asynclogger][Config.hpp:37]	ReadConfig start
+[22:03:03][139692331950592[INFO][asynclogger][Config.hpp:30]	ReadConfig complicate
+[22:03:03][139692331950592[INFO][asynclogger][DataManager.hpp:65]	init datamanager
+[22:03:03][139692331950592[INFO][asynclogger][DataManager.hpp:133]	data_message Insert start
+[22:03:03][139692331950592[INFO][asynclogger][DataManager.hpp:142]	data_message Insert end
+[22:03:03][139692331950592[INFO][asynclogger][DataManager.hpp:133]	data_message Insert start
+[22:03:03][139692331950592[INFO][asynclogger][DataManager.hpp:142]	data_message Insert end
+[22:03:03][139692331950592[INFO][asynclogger][DataManager.hpp:133]	data_message Insert start
+[22:03:03][139692331950592[INFO][asynclogger][DataManager.hpp:142]	data_message Insert end
+[22:03:03][139692331950592[INFO][asynclogger][DataManager.hpp:133]	data_message Insert start
+[22:03:03][139692331950592[INFO][asynclogger][DataManager.hpp:142]	data_message Insert end
+[22:03:03][139692331950592[INFO][asynclogger][DataManager.hpp:133]	data_message Insert start
+[22:03:03][139692331950592[INFO][asynclogger][DataManager.hpp:142]	data_message Insert end
+[22:03:03][139692331950592[INFO][asynclogger][DataManager.hpp:56]	DataManager construct end
+[22:03:03][139692249962048[DEBUG][asynclogger][Service.hpp:28]	Service start(Construct)
+[22:03:03][139692249962048[DEBUG][asynclogger][Service.hpp:34]	Service end(Construct)
+[22:03:03][139692249962048[INFO][asynclogger][Test.cpp:17]	service step in RunModule
+[22:03:03][139692249962048[DEBUG][asynclogger][Service.hpp:66]	event_base_dispatch
+[22:03:13][139692249962048[INFO][asynclogger][Service.hpp:90]	get req, uri: /
+[22:03:13][139692249962048[INFO][asynclogger][Service.hpp:333]	ListShow()
+[22:03:13][139692249962048[INFO][asynclogger][Service.hpp:360]	ListShow() finish
+[22:03:53][139692249962048[INFO][asynclogger][Service.hpp:90]	get req, uri: /
+[22:03:53][139692249962048[INFO][asynclogger][Service.hpp:333]	ListShow()
+[22:03:53][139692249962048[INFO][asynclogger][Service.hpp:360]	ListShow() finish
+[22:03:53][139692249962048[INFO][asynclogger][Service.hpp:90]	get req, uri: /favicon.ico
+[22:33:52][139692249962048[INFO][asynclogger][Service.hpp:90]	get req, uri: /
+[22:33:52][139692249962048[INFO][asynclogger][Service.hpp:333]	ListShow()
+[22:33:52][139692249962048[INFO][asynclogger][Service.hpp:360]	ListShow() finish
+[22:37:57][139692249962048[INFO][asynclogger][Service.hpp:90]	get req, uri: /
+[22:37:57][139692249962048[INFO][asynclogger][Service.hpp:333]	ListShow()
+[22:37:57][139692249962048[INFO][asynclogger][Service.hpp:360]	ListShow() finish
+[22:44:02][139692249962048[INFO][asynclogger][Service.hpp:90]	get req, uri: /
+[22:44:02][139692249962048[INFO][asynclogger][Service.hpp:333]	ListShow()
+[22:44:02][139692249962048[INFO][asynclogger][Service.hpp:360]	ListShow() finish
+[22:56:35][139692249962048[INFO][asynclogger][Service.hpp:90]	get req, uri: /
+[22:56:35][139692249962048[INFO][asynclogger][Service.hpp:333]	ListShow()
+[22:56:35][139692249962048[INFO][asynclogger][Service.hpp:360]	ListShow() finish
+[23:09:17][139692249962048[INFO][asynclogger][Service.hpp:90]	get req, uri: /
+[23:09:17][139692249962048[INFO][asynclogger][Service.hpp:333]	ListShow()
+[23:09:17][139692249962048[INFO][asynclogger][Service.hpp:360]	ListShow() finish
+[23:09:22][139692249962048[INFO][asynclogger][Service.hpp:90]	get req, uri: /
+[23:09:22][139692249962048[INFO][asynclogger][Service.hpp:333]	ListShow()
+[23:09:22][139692249962048[INFO][asynclogger][Service.hpp:360]	ListShow() finish
+[23:30:30][139692249962048[INFO][asynclogger][Service.hpp:90]	get req, uri: /
+[23:30:30][139692249962048[INFO][asynclogger][Service.hpp:333]	ListShow()
+[23:30:30][139692249962048[INFO][asynclogger][Service.hpp:360]	ListShow() finish
+[23:44:51][139692249962048[INFO][asynclogger][Service.hpp:90]	get req, uri: /
+[23:44:51][139692249962048[INFO][asynclogger][Service.hpp:333]	ListShow()
+[23:44:51][139692249962048[INFO][asynclogger][Service.hpp:360]	ListShow() finish
+[23:45:37][139692249962048[INFO][asynclogger][Service.hpp:90]	get req, uri: /upload
+[23:45:37][139692249962048[INFO][asynclogger][Service.hpp:116]	Upload start
+[23:45:37][139692249962048[INFO][asynclogger][Service.hpp:128]	evbuffer_get_length is 52999
+[23:45:37][139692249962048[DEBUG][asynclogger][Service.hpp:174]	storage_path:./deep_storage/佛山刘亦菲.jpg
+[23:45:37][139692249962048[INFO][asynclogger][Service.hpp:202]	deep_storage success
+[23:45:37][139692249962048[INFO][asynclogger][DataManager.hpp:18]	NewStorageInfo start
+[23:45:37][139692249962048[INFO][asynclogger][DataManager.hpp:33]	download_url:/download/佛山刘亦菲.jpg,mtime_:Tue Mar 17 23:45:37 2026
+,atime_:Tue Mar 17 23:45:37 2026
+,fsize_:50687
+[23:45:37][139692249962048[INFO][asynclogger][DataManager.hpp:34]	NewStorageInfo end
+[23:45:37][139692249962048[INFO][asynclogger][DataManager.hpp:133]	data_message Insert start
+[23:45:37][139692249962048[INFO][asynclogger][DataManager.hpp:96]	message storage start
+[23:45:37][139692249962048[INFO][asynclogger][DataManager.hpp:119]	new message for StorageInfo:[
+	{
+		"atime_" : 1773762337,
+		"fsize_" : 50687,
+		"mtime_" : 1773762337,
+		"storage_path_" : "./deep_storage/佛山刘亦菲.jpg",
+		"url_" : "/download/佛山刘亦菲.jpg"
+	},
+	{
+		"atime_" : 1773149680,
+		"fsize_" : 609553,
+		"mtime_" : 1773149680,
+		"storage_path_" : "./deep_storage/超级超级漂亮的大美女一枚.jpg",
+		"url_" : "/download/超级超级漂亮的大美女一枚.jpg"
+	},
+	{
+		"atime_" : 1761458745,
+		"fsize_" : 1422076,
+		"mtime_" : 1761458745,
+		"storage_path_" : "./deep_storage/202313160231 朱烁 第二次实验报告.docx",
+		"url_" : "/download/202313160231 朱烁 第二次实验报告.docx"
+	},
+	{
+		"atime_" : 1761458648,
+		"fsize_" : 4602567,
+		"mtime_" : 1761458648,
+		"storage_path_" : "./deep_storage/网络流程图.pdf",
+		"url_" : "/download/网络流程图.pdf"
+	},
+	{
+		"atime_" : 1761459134,
+		"fsize_" : 355255,
+		"mtime_" : 1761459134,
+		"storage_path_" : "./low_storage/QQ20251013-182246.png",
+		"url_" : "/download/QQ20251013-182246.png"
+	},
+	{
+		"atime_" : 1773150317,
+		"fsize_" : 878550,
+		"mtime_" : 1773150317,
+		"storage_path_" : "./deep_storage/mmexport1771521531247.jpg",
+		"url_" : "/download/mmexport1771521531247.jpg"
+	}
+]
+[23:45:37][139692249962048[INFO][asynclogger][DataManager.hpp:127]	message storage end
+[23:45:37][139692249962048[INFO][asynclogger][DataManager.hpp:142]	data_message Insert end
+[23:45:37][139692249962048[INFO][asynclogger][Service.hpp:212]	upload finish:success
+[23:45:38][139692249962048[INFO][asynclogger][Service.hpp:90]	get req, uri: /
+[23:45:38][139692249962048[INFO][asynclogger][Service.hpp:333]	ListShow()
+[23:45:38][139692249962048[INFO][asynclogger][Service.hpp:360]	ListShow() finish
+[23:45:41][139692249962048[INFO][asynclogger][Service.hpp:90]	get req, uri: /download/佛山刘亦菲.jpg
+[23:45:41][139692249962048[INFO][asynclogger][Service.hpp:381]	request resource_path:/download/佛山刘亦菲.jpg
+[23:45:41][139692249962048[INFO][asynclogger][Service.hpp:387]	uncompressing:./deep_storage/佛山刘亦菲.jpg
+[23:45:41][139692249962048[INFO][asynclogger][Service.hpp:395]	request download_path:./low_storage/佛山刘亦菲.jpg
+[23:45:41][139692249962048[INFO][asynclogger][Service.hpp:453]	evhttp_send_reply: HTTP_OK
+[23:47:01][139692249962048[INFO][asynclogger][Service.hpp:90]	get req, uri: /upload
+[23:47:01][139692249962048[INFO][asynclogger][Service.hpp:116]	Upload start
+[23:47:01][139692249962048[INFO][asynclogger][Service.hpp:128]	evbuffer_get_length is 4040062
+[23:47:01][139692249962048[DEBUG][asynclogger][Service.hpp:174]	storage_path:./low_storage/matthieu-rochette-JdWb4SnEq3U-unsplash.jpg
+[23:47:01][139692249962048[INFO][asynclogger][Service.hpp:189]	low_storage success
+[23:47:01][139692249962048[INFO][asynclogger][DataManager.hpp:18]	NewStorageInfo start
+[23:47:01][139692249962048[INFO][asynclogger][DataManager.hpp:33]	download_url:/download/matthieu-rochette-JdWb4SnEq3U-unsplash.jpg,mtime_:Tue Mar 17 23:47:01 2026
+,atime_:Tue Mar 17 23:47:01 2026
+,fsize_:4040062
+[23:47:01][139692249962048[INFO][asynclogger][DataManager.hpp:34]	NewStorageInfo end
+[23:47:01][139692249962048[INFO][asynclogger][DataManager.hpp:133]	data_message Insert start
+[23:47:01][139692249962048[INFO][asynclogger][DataManager.hpp:96]	message storage start
+[23:47:01][139692249962048[INFO][asynclogger][DataManager.hpp:119]	new message for StorageInfo:[
+	{
+		"atime_" : 1773762337,
+		"fsize_" : 50687,
+		"mtime_" : 1773762337,
+		"storage_path_" : "./deep_storage/佛山刘亦菲.jpg",
+		"url_" : "/download/佛山刘亦菲.jpg"
+	},
+	{
+		"atime_" : 1773149680,
+		"fsize_" : 609553,
+		"mtime_" : 1773149680,
+		"storage_path_" : "./deep_storage/超级超级漂亮的大美女一枚.jpg",
+		"url_" : "/download/超级超级漂亮的大美女一枚.jpg"
+	},
+	{
+		"atime_" : 1761458745,
+		"fsize_" : 1422076,
+		"mtime_" : 1761458745,
+		"storage_path_" : "./deep_storage/202313160231 朱烁 第二次实验报告.docx",
+		"url_" : "/download/202313160231 朱烁 第二次实验报告.docx"
+	},
+	{
+		"atime_" : 1761458648,
+		"fsize_" : 4602567,
+		"mtime_" : 1761458648,
+		"storage_path_" : "./deep_storage/网络流程图.pdf",
+		"url_" : "/download/网络流程图.pdf"
+	},
+	{
+		"atime_" : 1773762421,
+		"fsize_" : 4040062,
+		"mtime_" : 1773762421,
+		"storage_path_" : "./low_storage/matthieu-rochette-JdWb4SnEq3U-unsplash.jpg",
+		"url_" : "/download/matthieu-rochette-JdWb4SnEq3U-unsplash.jpg"
+	},
+	{
+		"atime_" : 1761459134,
+		"fsize_" : 355255,
+		"mtime_" : 1761459134,
+		"storage_path_" : "./low_storage/QQ20251013-182246.png",
+		"url_" : "/download/QQ20251013-182246.png"
+	},
+	{
+		"atime_" : 1773150317,
+		"fsize_" : 878550,
+		"mtime_" : 1773150317,
+		"storage_path_" : "./deep_storage/mmexport1771521531247.jpg",
+		"url_" : "/download/mmexport1771521531247.jpg"
+	}
+]
+[23:47:01][139692249962048[INFO][asynclogger][DataManager.hpp:127]	message storage end
+[23:47:01][139692249962048[INFO][asynclogger][DataManager.hpp:142]	data_message Insert end
+[23:47:01][139692249962048[INFO][asynclogger][Service.hpp:212]	upload finish:success
+[23:47:02][139692249962048[INFO][asynclogger][Service.hpp:90]	get req, uri: /
+[23:47:02][139692249962048[INFO][asynclogger][Service.hpp:333]	ListShow()
+[23:47:02][139692249962048[INFO][asynclogger][Service.hpp:360]	ListShow() finish
