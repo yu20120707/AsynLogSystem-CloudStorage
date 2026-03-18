@@ -1,1 +1,18 @@
-tools/ai_log_anomaly_summary/ai_summary.conf
+# 编译产物
+src/server/test
+src/server/gdb_test
+tools/ai_log_anomaly_summary/ai_log_anomaly_summary
+
+# 运行时生成的数据文件
+src/server/storage.data
+src/server/analysis.db
+src/server/logfile/
+
+# 存储目录内容（目录本身保留，文件不提交）
+src/server/deep_storage/*
+src/server/low_storage/*
+!src/server/deep_storage/.gitkeep
+!src/server/low_storage/.gitkeep
+
+# 工具输出
+tools/ai_log_anomaly_summary/logfile/
