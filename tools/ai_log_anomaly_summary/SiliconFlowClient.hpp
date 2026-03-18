@@ -42,46 +42,42 @@ public:
 #endif
     }
 
-    // 阶段四统一从这里生成摘要。
-    // 如果本地没开后端或没有 API Key，则退化成占位摘要，主路径仍然可运行。
-    SummaryItem Summarize(const AnomalyCluster &cluster) const {
-        SummaryItem item = BuildBaseItem(cluster);
+    // 修正方案第一步开始，不再允许“占位摘要”伪装成成功结果。
+    // 只要存在异常簇，摘要就必须真实成功；否则直接返回失败，由主流程 fail fast。
+    bool Summarize(const AnomalyCluster &cluster, SummaryItem *item, std::string *error) const {
+        if (item == nullptr || error == nullptr) {
+            return false;
+        }
+
+        *item = BuildBaseItem(cluster);
+        error->clear();
 
         if (!HasApiKey()) {
-            item.ai_title = "LLM skipped";
-            item.ai_summary = "SILICONFLOW_API_KEY is not set, so the cluster was not sent to the model.";
-            item.raw_response = "missing_api_key";
-            return item;
+            *error = "SILICONFLOW_API_KEY is not set";
+            return false;
         }
 
         if (!IsCompiledWithLlmBackend()) {
-            item.ai_title = "LLM backend disabled";
-            item.ai_summary =
-                "The stage-four code path is ready, but this build was compiled without jsoncpp/libcurl support.";
-            item.raw_response = "compiled_without_llm_backend";
-            return item;
+            *error = "LLM backend is disabled in the current build";
+            return false;
         }
 
 #if AI_LOG_LLM_BACKEND_READY
         std::string response_body;
-        std::string error;
-        if (!SendRequest(cluster, &response_body, &error)) {
-            item.ai_title = "LLM request failed";
-            item.ai_summary = "The cluster could not be summarized because the remote request failed.";
-            item.raw_response = error.empty() ? response_body : error;
-            return item;
+        if (!SendRequest(cluster, &response_body, error)) {
+            item->raw_response = response_body;
+            return false;
         }
 
-        if (!ParseSummaryResponse(response_body, &item, &error)) {
-            item.ai_title = "LLM parse failed";
-            item.ai_summary = "The remote request succeeded, but the model response could not be parsed into the target schema.";
-            item.raw_response = error.empty() ? response_body : error;
-            return item;
+        if (!ParseSummaryResponse(response_body, item, error)) {
+            item->raw_response = response_body;
+            return false;
         }
 
-        return item;
+        return true;
 #else
-        return item;
+        *error = "LLM backend is not compiled";
+        return false;
 #endif
     }
 

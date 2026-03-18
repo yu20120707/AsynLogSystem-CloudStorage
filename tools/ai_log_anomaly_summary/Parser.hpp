@@ -28,6 +28,7 @@ public:
         record.payload =
             (tab_pos == std::string::npos) ? raw_line : raw_line.substr(tab_pos + 1);
         record.payload = Trim(record.payload);
+        ExtractRequestIdPrefix(&record.payload, &record.request_id);
 
         record.level = DetectLevel(prefix);
 
@@ -103,6 +104,28 @@ private:
         }
 
         return text.substr(start, end - start);
+    }
+
+    // 上传链路日志会在 payload 前面统一追加 [req:xxx]。
+    // 这里把 request_id 抽出来单独存储，并把 payload 还原成干净正文，
+    // 避免后面的聚类把同一类异常按不同 request_id 切碎。
+    static void ExtractRequestIdPrefix(std::string *payload, std::string *request_id) {
+        if (payload == nullptr || request_id == nullptr) {
+            return;
+        }
+
+        const std::string prefix = "[req:";
+        if (payload->compare(0, prefix.size(), prefix) != 0) {
+            return;
+        }
+
+        const std::size_t end = payload->find(']', prefix.size());
+        if (end == std::string::npos) {
+            return;
+        }
+
+        *request_id = payload->substr(prefix.size(), end - prefix.size());
+        *payload = Trim(payload->substr(end + 1));
     }
 
     // 从指定位置开始提取下一对 [] 中的内容。

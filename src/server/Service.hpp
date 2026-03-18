@@ -12,11 +12,15 @@
 
 #include <algorithm>
 #include <cctype>
+#include <ctime>
 #include <regex>
+#include "AnalysisDB.hpp"
+#include "RequestTrace.hpp"
 
 #include "base64.h" // 来自 cpp-base64 库
 
 extern storage::DataManager *data_;
+extern storage::AnalysisDB *analysis_db_;
 namespace storage
 {
     class Service
@@ -118,6 +122,8 @@ namespace storage
 
         static void Upload(struct evhttp_request *req, void *arg)
         {
+            const std::string request_id = RequestTrace::GenerateUploadRequestId(); // 上传入口先绑定 request_id
+            RequestTraceGuard trace_guard(request_id);
             mylog::GetLogger("asynclogger")->Info("Upload start");
             // 约定：请求中包含"low_storage"，说明请求中存在文件数据,并希望普通存储\
                 包含"deep_storage"字段则压缩后存储
@@ -216,10 +222,42 @@ namespace storage
                 }
             }
 
-            // 添加存储文件信息，交由数据管理类进行管理
+            // 上传成功必须建立在元数据构造和元数据持久化都成功的前提上。
+            // 这里不再做“事后查内存表”的弱校验，而是直接检查关键返回值。
             StorageInfo info;
-            info.NewStorageInfo(storage_path); // 组织存储的文件信息
-            data_->Insert(info);               // 向数据管理模块添加存储的文件信息
+            if (info.NewStorageInfo(storage_path) == false)
+            {
+                mylog::GetLogger("asynclogger")->Error("NewStorageInfo fail, evhttp_send_reply: HTTP_INTERNAL");
+                evhttp_send_reply(req, HTTP_INTERNAL, "server error", NULL);
+                return;
+            }
+            if (data_->Insert(info) == false)
+            {
+                mylog::GetLogger("asynclogger")->Error("data_->Insert fail, evhttp_send_reply: HTTP_INTERNAL");
+                evhttp_send_reply(req, HTTP_INTERNAL, "server error", NULL);
+                return;
+            }
+            if (analysis_db_ == nullptr || analysis_db_->Ready() == false)
+            {
+                mylog::GetLogger("asynclogger")->Error("analysis_db is not ready, evhttp_send_reply: HTTP_INTERNAL");
+                evhttp_send_reply(req, HTTP_INTERNAL, "server error", NULL);
+                return;
+            }
+
+            UploadEvent event;
+            event.request_id = request_id;
+            event.file_name = filename;
+            event.storage_path = info.storage_path_;
+            event.download_url = info.url_;
+            event.storage_type = storage_type;
+            event.upload_time = static_cast<std::int64_t>(std::time(nullptr));
+            event.created_at = event.upload_time;
+            if (analysis_db_->InsertUploadEvent(event) == false)
+            {
+                mylog::GetLogger("asynclogger")->Error("Insert upload_event fail: %s", analysis_db_->LastError().c_str());
+                evhttp_send_reply(req, HTTP_INTERNAL, "server error", NULL);
+                return;
+            }
 
             evhttp_send_reply(req, HTTP_OK, "Success", NULL);
             mylog::GetLogger("asynclogger")->Info("upload finish:success");

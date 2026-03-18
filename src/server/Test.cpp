@@ -1,10 +1,12 @@
 
 #define DEBUG_LOG
 #include "Service.hpp"
+#include "AnalysisDB.hpp"
 #include <thread>
 using namespace std;
 
 storage::DataManager *data_;
+storage::AnalysisDB *analysis_db_;
 ThreadPool* tp=nullptr;
 mylog::Util::JsonData* g_conf_data;
 void service_module()
@@ -30,10 +32,21 @@ int main()
 {
     log_system_module_init();
     data_ = new storage::DataManager();
+    analysis_db_ = new storage::AnalysisDB(storage::Config::GetInstance()->GetAnalysisDbFile());
+    if (analysis_db_->Ready() == false)
+    {
+        mylog::GetLogger("asynclogger")->Fatal("analysis_db init fail: %s", analysis_db_->LastError().c_str());
+        delete analysis_db_;
+        analysis_db_ = nullptr;
+        delete(data_);
+        return 1;
+    }
 
     thread t1(service_module);
 
     t1.join();
+    delete(analysis_db_);
+    delete(data_);
     delete(tp);
     return 0;
 }

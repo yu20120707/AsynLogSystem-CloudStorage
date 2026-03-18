@@ -7,8 +7,9 @@
 namespace ai_log_anomaly_summary {
 
 // 单条日志的结构化表示。
-// 阶段一先把后续会用到的字段位留齐，阶段二开始再逐步填充真实解析逻辑。
+// 阶段三开始额外保存 request_id，便于先按上传请求过滤，再做异常聚类。
 struct LogRecord {
+    std::string request_id;
     std::string timestamp;
     std::string level;
     std::string logger;
