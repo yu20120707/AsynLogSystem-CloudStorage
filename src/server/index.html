@@ -483,33 +483,82 @@
         ───────────────────────────────────── */
         @media (max-width: 640px) {
 
-            .card-body {
-                padding: 24px 16px;
-            }
-
             nav {
-                padding: 0 16px;
+                padding: 0 14px;
+                height: 48px;
             }
 
             .page {
-                padding: 72px 12px 60px;
+                padding: 62px 10px 48px;
             }
 
-            .storage-row {
-                flex-direction: column;
-                gap: 10px;
+            .hero {
+                margin-bottom: 20px;
+                padding-top: 0;
             }
 
-            .section-head {
-                padding: 20px 16px 0;
+            .hero h1 {
+                font-size: 26px;
+                letter-spacing: -0.02em;
             }
 
-            .file-count {
-                padding: 4px 16px 12px;
+            .hero p {
+                font-size: 14px;
+            }
+
+            .card {
+                border-radius: var(--radius-md);
+                margin-bottom: 12px;
+            }
+
+            .card-body {
+                padding: 18px 14px;
             }
 
             .upload-zone {
-                padding: 36px 16px;
+                padding: 26px 12px;
+            }
+
+            .upload-title {
+                font-size: 15px;
+            }
+
+            /* 存储选项保持横排 */
+            .storage-row {
+                flex-direction: row;
+                gap: 10px;
+                margin-top: 16px;
+            }
+
+            .storage-opt {
+                padding: 14px 8px;
+            }
+
+            .storage-opt svg {
+                width: 22px;
+                height: 22px;
+                margin-bottom: 8px;
+            }
+
+            .opt-title { font-size: 13px; }
+            .opt-desc  { font-size: 11px; }
+
+            /* 上传按钮全宽 */
+            .btn-wrap { margin-top: 20px; }
+
+            .btn-primary {
+                width: 100%;
+                padding: 13px 0;
+            }
+
+            .section-head {
+                padding: 16px 14px 0;
+            }
+
+            .section-title { font-size: 17px; }
+
+            .file-count {
+                padding: 4px 14px 10px;
             }
 
             /* 隐藏 PC 表头 */
@@ -517,30 +566,29 @@
                 display: none;
             }
 
-            /* 文件行 → 卡片 */
+            /* 文件行 → 卡片，消除边框重叠 */
             .file-row {
                 display: flex;
                 flex-direction: column;
                 gap: 0;
-                padding: 14px 16px;
-                margin: 0 12px 8px;
-                border: 1px solid #ebebed;
-                border-top: 1px solid #ebebed;
+                padding: 13px;
+                margin: 0 10px 8px;
+                border: 1px solid #e8e8ed !important;
                 border-radius: var(--radius-sm);
+                background: #fff;
             }
 
-            .file-row:last-child {
-                margin-bottom: 4px;
+            .file-row:first-child { margin-top: 4px; }
+            .file-row:last-child  { margin-bottom: 8px; }
+
+            .file-icon {
+                width: 30px;
+                height: 30px;
+                font-size: 9px;
             }
 
-            /* 图标 + 文件名 */
-            .file-name {
-                margin-bottom: 10px;
-            }
-
-            .file-name-text {
-                font-size: 15px;
-            }
+            .file-name { margin-bottom: 8px; }
+            .file-name-text { font-size: 14px; }
 
             /* 隐藏 PC 端独立列 */
             .file-type,
@@ -555,7 +603,7 @@
                 align-items: center;
                 gap: 8px;
                 flex-wrap: wrap;
-                margin-bottom: 12px;
+                margin-bottom: 10px;
             }
 
             .file-meta-size {
@@ -572,16 +620,22 @@
                 white-space: nowrap;
             }
 
-            /* 下载按钮靠右 */
+            /* 下载按钮全宽 */
             .file-action {
                 display: flex;
-                justify-content: flex-end;
             }
 
             .btn-dl {
-                padding: 8px 20px;
+                flex: 1;
+                justify-content: center;
+                padding: 10px 0;
                 font-size: 13px;
+                border-radius: var(--radius-sm);
+                background: var(--blue-light);
+                color: var(--blue);
             }
+
+            .btn-dl:hover { background: #d6e8f8; }
         }
     </style>
 </head>
