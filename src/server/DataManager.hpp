@@ -69,7 +69,6 @@ namespace storage
         }
 
         // 程序启动时从持久化文件中恢复所有文件元数据。
-
         bool InitLoad()
         {
             mylog::GetLogger("asynclogger")->Info("init datamanager");
@@ -85,24 +84,31 @@ namespace storage
                 return false;
 
             // 将 JSON 反序列化后重新灌回内存表。
-
             Json::Value root;
             storage::JsonUtil::UnSerialize(body, &root);
-            for (int i = 0; i < root.size(); i++)
-            {
-                StorageInfo info;
-                info.fsize_ = root[i]["fsize_"].asInt();
-                info.atime_ = root[i]["atime_"].asInt();
-                info.mtime_ = root[i]["mtime_"].asInt();
-                info.storage_path_ = root[i]["storage_path_"].asString();
-                info.url_ = root[i]["url_"].asString();
-                Insert(info);
+            for (int i = 0; i < (int)root.size(); i++) {
+              StorageInfo info;
+              info.fsize_ = root[i]["fsize_"].asInt();
+              info.atime_ = root[i]["atime_"].asInt();
+              info.mtime_ = root[i]["mtime_"].asInt();
+              info.storage_path_ = root[i]["storage_path_"].asString();
+              info.url_ = root[i]["url_"].asString();
+              Insert(info);
             }
             return true;
         }
 
-        // 将当前内存中的元数据表序列化为 JSON 并写回磁盘。
+        // 获取所有文件元数据，用于列表展示和持久化序列化。
+        bool GetAll(std::vector<StorageInfo> *array) {
+          pthread_rwlock_rdlock(&rwlock_);
+          for (auto &e : table_) {
+            array->push_back(e.second);
+          }
+          pthread_rwlock_unlock(&rwlock_);
+          return true;
+        }
 
+        // 将当前内存中的元数据表序列化为 JSON 并写回磁盘。
         bool Storage()
         {
             mylog::GetLogger("asynclogger")->Info("message storage start");
@@ -126,7 +132,6 @@ namespace storage
             }
 
             // 将序列化后的字符串整体写入持久化文件。
-
             std::string body;
             JsonUtil::Serialize(root, &body);
             mylog::GetLogger("asynclogger")->Info("new message for StorageInfo:%s", body.c_str());
@@ -140,7 +145,6 @@ namespace storage
         }
 
         // 插入一条新的文件元数据，并在需要时同步持久化。
-
         bool Insert(const StorageInfo &info)
         {
             mylog::GetLogger("asynclogger")->Info("data_message Insert start");
@@ -157,7 +161,6 @@ namespace storage
         }
 
         // 更新已有的文件元数据，并立即写回持久化文件。
-
         bool Update(const StorageInfo &info)
         {
             mylog::GetLogger("asynclogger")->Info("data_message Update start");
@@ -174,7 +177,6 @@ namespace storage
         }
 
         // 根据下载 URL 查询对应的文件元数据。
-
         bool GetOneByURL(const std::string &key, StorageInfo *info)
         {
             pthread_rwlock_rdlock(&rwlock_);
